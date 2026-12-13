@@ -72,14 +72,14 @@ const ICONS = {
     </svg>
   ),
   gem: (
-    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-blue-400">
+    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-emerald-400">
       <path d="M6 3h12l4 4v12l-8 4-8-4V7l4-4z" />
       <path d="M6 7l8 4 8-4" />
       <path d="M12 11v8" />
     </svg>
   ),
   shield: (
-    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-purple-400">
+    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-emerald-400">
       <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
       <path d="M12 11v8" />
       <path d="M9 14h6" />
@@ -115,21 +115,14 @@ export const ServiceTiers = () => {
               key={tier.id}
               tier={tier}
               isSelected={selectedTier === tier.id}
-              onSelect={() => setSelectedTier(tier.id)}
+              onSelect={() => { setSelectedTier(tier.id); window.dispatchEvent(new CustomEvent('select-service', {detail: tier.id})); }}
             />
           ))}
         </div>
 
         {/* Comparison Link */}
         <div className="text-center mt-16">
-          <button
-            className="inline-flex items-center gap-2 text-white/60 hover:text-white font-light tracking-wide text-sm transition-colors"
-          >
-            Compare all packages in detail
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M5 12h14M12 5l7 7-7 7" />
-            </svg>
-          </button>
+          <a href="#faq" className="text-sm text-white/70 hover:text-emerald-300">Need help choosing? Explore the questions below</a>
         </div>
       </div>
     </section>
@@ -145,12 +138,11 @@ interface ServiceTierCardProps {
 const ServiceTierCard = ({ tier, isSelected, onSelect }: ServiceTierCardProps) => {
   return (
     <article
-      className={`relative group rounded-2xl p-8 md:p-10 transition-all duration-500 ${
+      className={`relative group flex flex-col rounded-2xl p-8 md:p-10 transition-all duration-500 ${
         isSelected
           ? 'bg-white/5 border-2 border-emerald-400 shadow-[0_0_60px_rgba(0,212,170,0.15)]'
-          : 'bg-white/3 border border-white/10 hover:border-emerald-400/50 hover:bg-white/5'
+          : 'bg-white/3 border-2 border-white/10 hover:border-emerald-400/50 hover:bg-white/5'
       }`}
-      onClick={onSelect}
     >
       <div className="relative -mx-8 -mt-8 mb-8 h-48 overflow-hidden rounded-t-2xl md:-mx-10 md:-mt-10">
         <Image src={`/images/editorial/${tier.id === 'essential' ? 'wash' : tier.id === 'correction' ? 'polishing' : 'beading'}.jpg`} alt={tier.id === 'essential' ? 'Foam wash on a sports car' : tier.id === 'correction' ? 'Machine polishing car paintwork' : 'Water droplets on protected paintwork'} fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
@@ -218,7 +210,7 @@ const ServiceTierCard = ({ tier, isSelected, onSelect }: ServiceTierCardProps) =
           onSelect();
           document.getElementById('booking')?.scrollIntoView({ behavior: 'smooth' });
         }}
-        className={`w-full py-3.5 rounded-full text-sm font-medium tracking-wide transition-all duration-300 ${
+        className={`mt-auto w-full py-3.5 rounded-full text-sm font-medium tracking-wide transition-all duration-300 ${
           isSelected
             ? 'bg-emerald-400 text-black hover:bg-emerald-300 shadow-lg shadow-emerald-400/25'
             : 'bg-white/5 text-white/70 border border-white/10 hover:bg-white/10 hover:text-white hover:border-emerald-400/50'

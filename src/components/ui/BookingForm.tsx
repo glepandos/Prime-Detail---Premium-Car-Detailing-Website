@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, FormEvent } from 'react';
+import { useState, useEffect, FormEvent } from 'react';
 import { BookingData, ServiceTier } from '@/types';
 
 const SERVICE_TIERS: ServiceTier[] = [
@@ -25,6 +25,16 @@ export const BookingForm = () => {
   const [errors, setErrors] = useState<Partial<BookingData>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
+
+  const [deliveryError, setDeliveryError] = useState('');
+  useEffect(() => {
+    const select = (event: Event) => {
+      const id = (event as CustomEvent<string>).detail;
+      if (SERVICE_TIERS.some(tier => tier.id === id)) setFormData(previous => ({...previous, serviceTier: id}));
+    };
+    window.addEventListener('select-service', select);
+    return () => window.removeEventListener('select-service', select);
+  }, []);
 
   const validateField = (name: string, value: string): string | null => {
     switch (name) {
@@ -52,7 +62,7 @@ export const BookingForm = () => {
         break;
       case 'preferredDate':
         if (!value) return 'Preferred date is required';
-        const selectedDate = new Date(value);
+        const selectedDate = new Date(value + 'T00:00:00');
         const today = new Date();
         today.setHours(0, 0, 0, 0);
         if (selectedDate < today) return 'Date must be in the future';
@@ -106,16 +116,9 @@ export const BookingForm = () => {
     setSubmitStatus('idle');
 
     try {
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 1500));
-
-      // In production, replace with actual API call:
-      // const response = await fetch('/api/booking', {
-      //   method: 'POST',
-      //   headers: { 'Content-Type': 'application/json' },
-      //   body: JSON.stringify(formData),
-      // });
-
+      const response = await fetch('/api/booking', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(formData)});
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Your request could not be delivered.');
       setSubmitStatus('success');
       setFormData({
         name: '',
@@ -128,7 +131,8 @@ export const BookingForm = () => {
         preferredTime: '',
         notes: '',
       });
-    } catch {
+    } catch (error) {
+      setDeliveryError(error instanceof Error ? error.message : 'Your request could not be delivered. Please try again.');
       setSubmitStatus('error');
     } finally {
       setIsSubmitting(false);
@@ -136,7 +140,8 @@ export const BookingForm = () => {
   };
 
   // Set min date to today
-  const minDate = new Date().toISOString().split('T')[0];
+  const today = new Date();
+  const minDate = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
 
   return (
     <section id="booking" className="relative py-24 md:py-32 px-6 material-background">
@@ -153,16 +158,16 @@ export const BookingForm = () => {
             </h2>
             <p className="text-white/50 text-lg leading-relaxed mb-10">
               Select your service, choose a time, and we&apos;ll handle the rest.
-              Confirmation within 2 hours during business hours.
+              Final availability and scope are confirmed with you before your appointment.
             </p>
 
             {/* Benefits */}
             <div className="space-y-4">
               {[
-                { icon: 'clock', text: 'Flexible scheduling 7 days a week' },
-                { icon: 'check', text: 'Free pickup & delivery within 15mi' },
-                { icon: 'shield', text: 'Satisfaction guaranteed or re-do free' },
-                { icon: 'credit-card', text: 'No deposit required' },
+                { icon: 'clock', text: 'Choose your preferred date' },
+                { icon: 'check', text: 'Tell us your vehicle condition' },
+                { icon: 'shield', text: 'Scope agreed before your appointment' },
+                { icon: 'credit-card', text: 'A request is not a confirmed booking' },
               ].map((benefit, index) => (
                 <div key={index} className="flex items-center gap-4 text-white/70">
                   <div className="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center text-emerald-400">
@@ -180,6 +185,7 @@ export const BookingForm = () => {
               <SuccessMessage onReset={() => setSubmitStatus('idle')} />
             ) : (
               <form onSubmit={handleSubmit} className="space-y-6" noValidate>
+                {submitStatus === 'error' && <p role="alert" className="rounded-xl border border-amber-300/30 bg-amber-300/5 p-4 text-sm text-amber-100">{deliveryError}</p>}
                 {/* Service Selection */}
                 <div>
                   <label htmlFor="serviceTier" className="block text-white/70 text-sm font-medium mb-3">
@@ -405,15 +411,10 @@ export const BookingForm = () => {
                   )}
                 </button>
 
-                {submitStatus === 'error' && (
-                  <p className="text-center text-emerald-400 text-sm">
-                    Something went wrong. Please try again or call us directly.
-                  </p>
-                )}
+
 
                 <p className="text-center text-white/30 text-xs">
-                  By submitting, you agree to our <a href="#" className="text-emerald-400 hover:underline">Terms</a> &{' '}
-                  <a href="#" className="text-emerald-400 hover:underline">Privacy Policy</a>.
+                  Your details are used to respond to this request. An appointment is confirmed only after the studio contacts you.
                 </p>
               </form>
             )}
@@ -434,8 +435,8 @@ const SuccessMessage = ({ onReset }: { onReset: () => void }) => (
     </div>
     <h3 className="text-2xl md:text-3xl font-light text-white mb-3">Appointment Requested!</h3>
     <p className="text-white/60 text-lg mb-8 max-w-md mx-auto">
-      We&apos;ve received your request and will confirm within 2 hours during business hours.
-      A calendar invite with details will be sent to your email.
+      Your request has been delivered. The studio will contact you to discuss availability and scope.
+      Your appointment is not confirmed yet.
     </p>
     <button
       onClick={onReset}

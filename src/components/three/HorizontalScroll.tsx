@@ -1,6 +1,6 @@
 'use client';
 import React from 'react';
-import { STAGES } from './DetailingScene';
+import { STAGES } from '@/lib/detailing-stages';
 interface Props {
   children: React.ReactNode;
   currentStage?: number;
@@ -10,7 +10,7 @@ interface Props {
   setScrollProgress?: (progress: number) => void;
 }
 export const HorizontalScroll = ({ children, currentStage = 2, setCurrentStage, onStageChange }: Props) => (
-  <section id="hero" className="relative w-full overflow-hidden bg-[#11191f]" style={{ height: 'min(920px, 100svh)', minHeight: 600 }}>
+  <section id="hero" className="relative w-full overflow-hidden bg-[#11191f]" style={{ height: 'min(920px, 100svh)', minHeight: 560 }}>
     {children}
     <div className="pointer-events-none absolute inset-x-0 bottom-0 h-64 bg-gradient-to-t from-black to-transparent" />
     <div className="pointer-events-none absolute left-6 bottom-32 z-10 max-w-xs md:left-12 md:bottom-12">

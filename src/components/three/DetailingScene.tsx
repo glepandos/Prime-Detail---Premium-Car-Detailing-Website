@@ -9,11 +9,6 @@ import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLigh
 
 RectAreaLightUniformsLib.init();
 
-export const STAGES = [
-  { id: 'dirty', bgColor: '#211e1a', name: 'Before detailing', description: 'The starting point. Every surface, carefully assessed.', color: '#c7ae8c' },
-  { id: 'correction', bgColor: '#111c29', name: 'Protective film application', description: 'A transparent protective film is laid over each sculpted surface.', color: '#9fc5e8' },
-  { id: 'perfect', bgColor: '#0b211b', name: 'Ceramic finish', description: 'Deep gloss. Sculpted reflections. Lasting protection.', color: '#64e2c1' },
-];
 
 function Car({ stage }: { stage: number }) {
   const invalidate = useThree((state) => state.invalidate);
@@ -225,7 +220,7 @@ function Softbox({ position, intensity, width, height }: { position: [number, nu
 }
 
 function CameraFraming() {
-  const { camera, size, invalidate } = useThree();
+  const { camera, size, invalidate, gl } = useThree();
   const pointer = useRef({ x: 0, y: 0 });
   const base = useRef(new THREE.Vector3(3.75, 1.95, -5.65));
   useEffect(() => {
@@ -241,6 +236,7 @@ function CameraFraming() {
     reset();
     const move = (event: PointerEvent) => {
       if (event.pointerType === 'touch' || reduced.matches || size.width < 700) { reset(); return; }
+      if (gl.domElement.getBoundingClientRect().bottom <= 0 || document.hidden) return;
       pointer.current = {
         x: THREE.MathUtils.clamp(event.clientX / window.innerWidth * 2 - 1, -1, 1),
         y: THREE.MathUtils.clamp(event.clientY / window.innerHeight * 2 - 1, -1, 1),
@@ -257,7 +253,7 @@ function CameraFraming() {
       window.removeEventListener('blur', reset);
       reduced.removeEventListener('change', reset);
     };
-  }, [size.width, invalidate]);
+  }, [size.width, invalidate, gl]);
   useFrame((_, delta) => {
     camera.position.x = THREE.MathUtils.damp(camera.position.x, base.current.x + pointer.current.x * 0.5, 4, delta);
     camera.position.y = THREE.MathUtils.damp(camera.position.y, base.current.y - pointer.current.y * 0.2, 4, delta);
@@ -267,11 +263,31 @@ function CameraFraming() {
   return null;
 }
 
+function RenderBudget() {
+  const { gl, setFrameloop, invalidate, setDpr, size } = useThree();
+  useEffect(() => {
+    setDpr(Math.min(window.devicePixelRatio || 1, size.width < 700 ? 1 : 1.5));
+  }, [setDpr, size.width]);
+  useEffect(() => {
+    let inView = true;
+    const sync = () => {
+      setFrameloop(inView && !document.hidden ? 'demand' : 'never');
+      if (inView && !document.hidden) invalidate();
+    };
+    const observer = new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; sync(); });
+    observer.observe(gl.domElement);
+    document.addEventListener('visibilitychange', sync);
+    return () => { observer.disconnect(); document.removeEventListener('visibilitychange', sync); };
+  }, [gl, setFrameloop, invalidate]);
+  return null;
+}
+
 export const DetailingScene = ({ currentStage = 2 }: { currentStage?: number; scrollProgress?: number; onStageChange?: (stage: number) => void }) => (
   <Canvas frameloop="demand" dpr={[1, 1.5]} camera={{ position: [3.75, 1.95, -5.65], fov: 37, near: 0.1, far: 70 }} gl={{ antialias: true, toneMappingExposure: 0.78 }} style={{ position: 'absolute', inset: 0 }}>
     <color attach="background" args={['#11191f']} />
     <fog attach="fog" args={['#11191f', 19, 45]} />
     <CameraFraming />
+    <RenderBudget />
     <ambientLight intensity={0.18} />
     <hemisphereLight args={['#d2e8ff', '#20252b', 0.6]} />
     <Softbox position={[-2, 4.5, -3]} intensity={10} width={5} height={0.45} />

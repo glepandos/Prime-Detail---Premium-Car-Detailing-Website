@@ -271,3 +271,9 @@
     display: none !important;
   }
 }
+
+section[id], footer[id] { scroll-margin-top: 84px; }
+.skip-link { position: fixed; top: 8px; left: 16px; z-index: 100; padding: 12px 20px; background: #34d399; color: #000; border-radius: 999px; transform: translateY(-160%); }
+.skip-link:focus { transform: translateY(0); }
+select option { background: #17191b; color: white; }
+details summary::-webkit-details-marker { display: none; }

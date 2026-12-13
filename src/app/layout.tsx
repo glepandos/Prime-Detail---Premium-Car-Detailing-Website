@@ -1,16 +1,13 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
 import AnimatedCursor from '@/components/ui/AnimatedCursor';
 
-const inter = Inter({
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-inter',
-  weight: ['100', '200', '300', '400', '500', '600', '700', '800', '900'],
-});
+const inter = localFont({src: './fonts/GeistVF.woff', display: 'swap', variable: '--font-inter', weight: '100 900'});
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://prime-detail-premium-car-detailing-delta.vercel.app';
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: {
     default: 'Prime Detail | Premium Automotive Detailing & Ceramic Coating',
     template: '%s | Prime Detail',
@@ -24,15 +21,13 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_US',
-    url: 'https://primedetail.com',
+    url: siteUrl,
     siteName: 'Prime Detail',
     title: 'Prime Detail | Premium Automotive Detailing & Ceramic Coating',
     description: 'Premium automotive detailing since 2009. Paint correction, ceramic coating, PPF installation. Obsessive craftsmanship. Lasting protection.',
     images: [
       {
-        url: '/og-image.jpg',
-        width: 1200,
-        height: 630,
+        url: '/images/editorial/ferrari.jpg',
         alt: 'Prime Detail - Premium Automotive Detailing',
       },
     ],
@@ -41,11 +36,9 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Prime Detail | Premium Automotive Detailing',
     description: 'Premium automotive detailing since 2009. Paint correction, ceramic coating, PPF installation.',
-    images: ['/og-image.jpg'],
+    images: ['/images/editorial/ferrari.jpg'],
   },
-  verification: {
-    google: 'google-site-verification-code',
-  },
+
 };
 
 export const viewport: Viewport = {
@@ -62,11 +55,6 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${inter.variable} antialiased`}>
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
-      </head>
       <body className="material-background text-white min-h-screen">
         {children}
         <AnimatedCursor />
