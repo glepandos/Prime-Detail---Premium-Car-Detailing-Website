@@ -5,45 +5,66 @@ import Image from 'next/image';
 
 const PROCESS_STEPS = [
   {
-    number: '01',
-    title: 'Decontamination',
-    description: 'Iron fallout removal, clay bar treatment, and tar/adhesive removal. This prepares the clear coat for correction by eliminating bonded contaminants that cause marring.',
-    details: ['Iron X fallout remover', 'Fine-grade clay bar', 'Tar & adhesive remover', 'Final rinse & inspection'],
-    duration: '60-90 min',
-    icon: 'droplets',
-    image: '/images/editorial/wash.jpg',
-    imageAlt: 'Foam washing on the rear bumper of a red sports car',
+    "number": "01",
+    "title": "Глубокая очистка",
+    "description": "Бережно удаляем дорожные загрязнения, металлические вкрапления и следы битума. Чистая поверхность — основа дальнейшей работы.",
+    "details": [
+      "Очистка от металлических частиц",
+      "Деликатная обработка глиной",
+      "Удаление битума",
+      "Промывка и осмотр"
+    ],
+    "duration": "60–90 минут",
+    "icon": "droplets",
+    "image": "/images/editorial/wash.jpg",
+    "imageAlt": "Пенная мойка автомобиля"
   },
   {
-    number: '02',
-    title: 'Paint Correction',
-    description: 'Multi-stage machine polishing using Rupes/ Flex systems. We remove swirls, scratches, oxidation, and holograms. Each stage refines the finish to higher clarity.',
-    details: ['Compound cut (heavy defects)', 'Polish refine (clarity)', 'Jeweling finish (depth)', 'IPA panel wipe'],
-    duration: '3-6 hours',
-    icon: 'rotate-cw',
-    image: '/images/editorial/polishing.jpg',
-    imageAlt: 'Machine polishing a white car hood',
+    "number": "02",
+    "title": "Полировка кузова",
+    "description": "Последовательно работаем с лаком: уменьшаем мелкие дефекты, восстанавливаем глубину цвета и чистоту отражений.",
+    "details": [
+      "Корректирующий этап",
+      "Финишная полировка",
+      "Проверка под направленным светом",
+      "Обезжиривание поверхности"
+    ],
+    "duration": "3–6 часов",
+    "icon": "rotate-cw",
+    "image": "/images/editorial/polishing.jpg",
+    "imageAlt": "Полировка белого капота"
   },
   {
-    number: '03',
-    title: 'Ceramic Coating',
-    description: 'Professional-grade SiO2 ceramic coating applied panel-by-panel in controlled environment. Creates hydrophobic, UV-resistant, chemical-resistant barrier.',
-    details: ['Surface prep & inspection', 'Base layer application', 'Top coat (if applicable)', 'Cure time: 12-24 hours'],
-    duration: '2-4 hours',
-    icon: 'shield',
-    image: '/images/editorial/beading.jpg',
-    imageAlt: 'Water droplets on a red sports car body',
+    "number": "03",
+    "title": "Защитное покрытие",
+    "description": "Подготавливаем и обрабатываем поверхности защитным составом. Подбираем решение с учётом состояния автомобиля и условий эксплуатации.",
+    "details": [
+      "Подготовка поверхности",
+      "Нанесение состава",
+      "Контроль равномерности",
+      "Выдержка по технологии"
+    ],
+    "duration": "2–4 часа",
+    "icon": "shield",
+    "image": "/images/editorial/beading.jpg",
+    "imageAlt": "Капли воды на красном кузове"
   },
   {
-    number: '04',
-    title: 'Final Details',
-    description: 'Every surface perfected. Wheels coated, glass treated, trim restored, interior detailed. Vehicle delivered showroom-ready with care guide.',
-    details: ['Wheel faces & barrels coated', 'Glass ceramic coating', 'Trim restoration', 'Interior deep clean', 'Final QC & walkthrough'],
-    duration: '2-3 hours',
-    icon: 'sparkles',
-    image: '/images/editorial/wheels.jpg',
-    imageAlt: 'Careful wheel cleaning and finishing',
-  },
+    "number": "04",
+    "title": "Финальные детали",
+    "description": "Диски, стёкла, пластик и салон складываются в цельный результат. Завершаем работу осмотром и рекомендациями по уходу.",
+    "details": [
+      "Обработка дисков",
+      "Уход за стёклами",
+      "Восстановление пластика",
+      "Очистка салона",
+      "Финальный осмотр"
+    ],
+    "duration": "2–3 часа",
+    "icon": "sparkles",
+    "image": "/images/editorial/wheels.jpg",
+    "imageAlt": "Детальная очистка колёс"
+  }
 ];
 
 const ICONS = {
@@ -80,19 +101,18 @@ export const ProcessSection = () => {
         {/* Header */}
         <div className="text-center mb-16 md:mb-24">
           <span className="inline-block px-4 py-1.5 bg-emerald-400/10 border border-emerald-400/20 text-emerald-400 text-xs tracking-widest uppercase rounded-full mb-6">
-            Our Process
+            Наш подход
           </span>
           <h2 className="text-4xl md:text-6xl font-light text-white tracking-tight leading-tight mb-6">
-            Precision at<br />
-            <span className="text-emerald-400">Every Stage</span>
+            Внимание<br />
+            <span className="text-emerald-400">на каждом этапе</span>
           </h2>
           <p className="text-white/50 text-lg md:text-xl max-w-2xl mx-auto leading-relaxed">
-            Four phases. Zero shortcuts. Every vehicle receives the same obsessive attention
-            whether it&apos;s a daily driver or a concours competitor.
+            От первой мойки до финального осмотра. Последовательно работаем с каждой поверхностью и не пропускаем подготовку.
           </p>
         </div>
 
-        {/* Process Timeline */}
+        {/* Процесс Timeline */}
         <div className="relative">
           {/* Vertical line */}
           <div className="hidden lg:block absolute left-1/2 top-0 bottom-0 w-0.5 bg-gradient-to-b from-emerald-400/50 via-emerald-400/20 to-transparent -translate-x-1/2" />

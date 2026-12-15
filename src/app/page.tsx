@@ -11,7 +11,7 @@ import { HorizontalScroll } from '@/components/three/HorizontalScroll';
 // Dynamic imports for heavy components
 const DetailingScene = dynamic(() => import('@/components/three/DetailingScene').then((mod) => mod.DetailingScene), {
   ssr: false,
-  loading: () => <div className="absolute inset-0 bg-[#11191f]" role="status" aria-label="Loading 3D studio" />,
+  loading: () => <div className="absolute inset-0 bg-[#11191f]" role="status" aria-label="Загружаем 3D-студию" />,
 });
 
 const ServiceTiers = dynamic(() => import('@/components/ui/ServiceTiers').then((mod) => mod.ServiceTiers), {
@@ -33,13 +33,14 @@ const GallerySection = dynamic(() => import('@/components/sections/GallerySectio
 export default function HomePage() {
   const [scrollProgress, setScrollProgress] = useState(0);
   const [currentStage, setCurrentStage] = useState(2);
+  const [selectedService, setSelectedService] = useState('');
   const handleStageChange = useCallback((stage: number) => {
     setCurrentStage(stage);
   }, []);
 
   return (
     <div className="relative min-h-screen material-background text-white overflow-x-hidden">
-      <a href="#services" className="skip-link">Skip to content</a>
+      <a href="#services" className="skip-link">Перейти к содержимому</a>
       {/* Navigation */}
       <Navigation />
 
@@ -54,13 +55,13 @@ export default function HomePage() {
         <SceneBoundary><DetailingScene currentStage={currentStage} scrollProgress={scrollProgress} /></SceneBoundary>
       </HorizontalScroll>
 
-      {/* Content Sections (Vertical Scroll After Horizontal) */}
+      {/* Content sections below the 3D studio */}
       <main className="relative z-20">
-        <ServiceTiers />
+        <ServiceTiers onServiceSelect={setSelectedService} />
         <ProcessSection />
         <GallerySection />
         <FAQ />
-        <BookingForm />
+        <BookingForm selectedService={selectedService} />
       </main>
       <Footer />
 

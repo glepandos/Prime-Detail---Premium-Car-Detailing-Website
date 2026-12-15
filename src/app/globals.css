@@ -277,3 +277,22 @@ section[id], footer[id] { scroll-margin-top: 84px; }
 .skip-link:focus { transform: translateY(0); }
 select option { background: #17191b; color: white; }
 details summary::-webkit-details-marker { display: none; }
+
+/* Quiet architectural details; the graphite surface stays uniform. */
+main > section:not(#services) { border-top: 1px solid rgba(255,255,255,.045); }
+main h2 { text-wrap: balance; }
+main article { background: linear-gradient(160deg, rgba(255,255,255,.045), rgba(0,0,0,.12)); box-shadow: 0 18px 60px #00000014; }
+main article:hover { box-shadow: 0 22px 65px #00000032; }
+#booking form { padding: clamp(20px,4vw,36px); border: 1px solid #ffffff12; border-radius: 24px; background: #ffffff03; }
+#faq details[open] { background: linear-gradient(90deg, #34d39907, transparent); }
+.stage-copy { animation: stage-enter .45s ease both; }
+.hero-intro { animation: stage-enter .8s ease both; }
+@keyframes stage-enter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 699px) {
+  .hero-intro { top: 96px; max-width: 310px; }
+  .hero-intro h1 { font-size: clamp(2.1rem,9vw,3rem); }
+  .hero-intro > p:last-child { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-intro, .stage-copy { animation: none; }
+}

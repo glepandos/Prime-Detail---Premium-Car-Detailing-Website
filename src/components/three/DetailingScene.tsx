@@ -33,8 +33,8 @@ function Car({ stage }: { stage: number }) {
       } else if (name === 'body') {
         object.material = new THREE.MeshPhysicalMaterial({
           color: stage === 2 ? '#b18410' : '#8b650d',
-          metalness: 0.78, roughness: stage === 2 ? 0.18 : 0.38,
-          clearcoat: 1, clearcoatRoughness: 0.035, envMapIntensity: 1.1,
+          metalness: 0.65, roughness: stage === 2 ? 0.22 : 0.38,
+          clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 1.1,
         });
         const paint = object.material as THREE.MeshPhysicalMaterial;
         // Fine metallic grain below the smooth clearcoat; preserve Three.js PBR lighting.
@@ -53,9 +53,9 @@ function Car({ stage }: { stage: number }) {
               diffuseColor.rgb = mix(diffuseColor.rgb, uFilmColor, filmCoverage);
             `)
             .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-              roughnessFactor = mix(roughnessFactor, 0.18, filmCoverage);
+              roughnessFactor = mix(roughnessFactor, 0.22, filmCoverage);
               float paintGrain = fract(sin(dot(floor(vPaintPosition * 1800.0), vec3(12.9898,78.233,45.164))) * 43758.5453);
-              roughnessFactor = clamp(roughnessFactor + (paintGrain - 0.5) * 0.018, 0.06, 1.0);
+              roughnessFactor = clamp(roughnessFactor + (paintGrain - 0.5) * 0.009, 0.06, 1.0);
             `);
         };
         paint.customProgramCacheKey = () => 'automotive-film-transition-v2';
@@ -168,6 +168,8 @@ function Garage() {
         <planeGeometry args={[32, 32]} />
         <meshStandardMaterial color="#181d23" roughness={0.68} metalness={0.08} />
       </mesh>
+      {[-2.25, 2.25].map(x => <mesh key={x} position={[x, 0.008, 0]}><boxGeometry args={[0.035, 0.008, 7]} /><meshStandardMaterial color="#597067" metalness={0.45} roughness={0.6} /></mesh>)}
+      <mesh position={[0, 0.009, 3.45]}><boxGeometry args={[4.5, 0.008, 0.035]} /><meshStandardMaterial color="#597067" metalness={0.45} roughness={0.6} /></mesh>
       {/* Rear wall and framed sectional garage door. */}
       <RoundedBox args={[15, 6, 0.24]} position={[0, 3, 5.5]} radius={0.06} smoothness={1}>
         <meshStandardMaterial color="#3e474f" roughness={0.85} />
@@ -188,7 +190,7 @@ function Garage() {
           </mesh>
           <mesh position={[side * 3.5, 2.2, 5.03]}>
             <boxGeometry args={[0.055, 4, 0.045]} />
-            <meshStandardMaterial color="#c5eeff" emissive="#9ddfff" emissiveIntensity={1.5} />
+            <meshStandardMaterial color="#91b9ac" emissive="#4c8f76" emissiveIntensity={0.65} />
           </mesh>
           {[0, 1, 2].map((i) => (
             <mesh key={i} position={[side * 6.7, 2.3, 3.5 - i * 2.8]} rotation={[0, 0, side * -0.22]}>

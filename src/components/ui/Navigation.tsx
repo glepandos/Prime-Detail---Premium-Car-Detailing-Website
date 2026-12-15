@@ -5,12 +5,12 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 const NAV_LINKS = [
-  { href: '#hero', label: 'Home' },
-  { href: '#services', label: 'Services' },
-  { href: '#process', label: 'Process' },
-  { href: '#gallery', label: 'Gallery' },
-  { href: '#booking', label: 'Book Now' },
-  { href: '#contact', label: 'Contact' },
+  { href: '#hero', label: 'Главная' },
+  { href: '#services', label: 'Услуги' },
+  { href: '#process', label: 'Процесс' },
+  { href: '#gallery', label: 'Галерея' },
+  { href: '#booking', label: 'Записаться' },
+  { href: '#contact', label: 'Связаться' },
 ];
 
 export const Navigation = () => {
@@ -52,7 +52,7 @@ export const Navigation = () => {
         <Link
           href="#hero"
           className="flex items-center gap-3 text-white font-light tracking-widest text-xl"
-          aria-label="Prime Detail - Home"
+          aria-label="Prime Detail — главная"
         >
           <svg
             width="32"
@@ -106,7 +106,7 @@ export const Navigation = () => {
             onClick={() => setIsMobileMenuOpen(false)}
             className="px-6 py-2.5 bg-emerald-400 text-black font-medium text-sm tracking-wide rounded-full hover:bg-emerald-300 transition-all duration-200 hover:shadow-lg hover:shadow-emerald-400/25"
           >
-            Book Appointment
+            Обсудить уход
           </Link>
         </div>
 
@@ -116,7 +116,7 @@ export const Navigation = () => {
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
           aria-expanded={isMobileMenuOpen}
           aria-controls="mobile-menu"
-          aria-label="Toggle menu"
+          aria-label="Открыть меню"
         >
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             {isMobileMenuOpen ? (
@@ -151,7 +151,7 @@ export const Navigation = () => {
             onClick={() => setIsMobileMenuOpen(false)}
               className="block w-full text-center px-6 py-3 mt-4 bg-emerald-400 text-black font-medium tracking-wide rounded-full hover:bg-emerald-300 transition-all"
             >
-              Book Appointment
+              Обсудить уход
             </Link>
           </div>
         </div>

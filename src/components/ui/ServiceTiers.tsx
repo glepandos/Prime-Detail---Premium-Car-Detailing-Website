@@ -7,57 +7,57 @@ import { ServiceTier } from '@/types';
 const SERVICE_TIERS: ServiceTier[] = [
   {
     id: 'essential',
-    name: 'Essential Detail',
-    description: 'Perfect for regular maintenance. Restores shine and protects your investment.',
+    name: 'Базовый уход',
+    description: 'Бережный регулярный уход. Чистый кузов, свежий салон и ухоженные детали.',
     price: '$299',
-    duration: '3-4 hours',
+    duration: '3–4 часа',
     features: [
-      'Exterior hand wash & dry',
-      'Paint decontamination (clay bar)',
-      'Single-stage machine polish',
-      'Sealant protection (6 months)',
-      'Wheel & tire detailing',
-      'Window cleaning (in & out)',
-      'Interior vacuum & wipe down',
-      'Leather/vinyl conditioning',
+      'Ручная мойка и сушка',
+      'Глубокая очистка кузова',
+      'Одноэтапная полировка',
+      'Нанесение защитного состава',
+      'Уход за дисками и шинами',
+      'Очистка стёкол с двух сторон',
+      'Уборка и очистка салона',
+      'Уход за кожей и винилом',
     ],
     icon: 'sparkles',
     popular: false,
   },
   {
     id: 'correction',
-    name: 'Paint Correction',
-    description: 'Our signature service. Removes swirls, scratches, oxidation for mirror finish.',
+    name: 'Полировка кузова',
+    description: 'Для выразительного цвета и чистых отражений. Работа с мелкими дефектами лака.',
     price: '$699',
-    duration: '6-8 hours',
+    duration: '6–8 часов',
     features: [
-      'Everything in Essential',
-      'Two-stage machine correction',
-      'Heavy defect removal',
-      'Ceramic coating (2 years)',
-      'Engine bay detailing',
-      'Headlight restoration',
-      'Trim restoration',
-      'Fabric protection (Scotchgard)',
+      'Все процедуры базового ухода',
+      'Двухэтапная полировка',
+      'Работа с выраженными дефектами',
+      'Керамическое покрытие кузова',
+      'Уход за моторным отсеком',
+      'Восстановление фар',
+      'Восстановление внешнего пластика',
+      'Защита текстильных поверхностей',
     ],
     icon: 'gem',
     popular: true,
   },
   {
     id: 'ceramic',
-    name: 'Ceramic Pro Plus',
-    description: 'Ultimate protection. Hydrophobic, UV-resistant, self-cleaning for 5+ years.',
+    name: 'Комплексная защита',
+    description: 'Подготовка поверхностей и защитные покрытия. Комплексный уход за кузовом, стёклами и салоном.',
     price: '$1,499',
-    duration: '1-2 days',
+    duration: '1–2 дня',
     features: [
-      'Everything in Paint Correction',
-      'Multi-layer ceramic coating (5+ yrs)',
-      'Paint protection film (PPF) prep',
-      'Glass ceramic coating (all windows)',
-      'Wheel ceramic coating (faces & barrels)',
-      'Leather ceramic coating',
-      'Annual maintenance included',
-      'Lifetime warranty on coating',
+      'Все процедуры полировки кузова',
+      'Многослойное защитное покрытие',
+      'Подготовка под защитную плёнку',
+      'Защитное покрытие стёкол',
+      'Защитное покрытие дисков',
+      'Защитный состав для кожи',
+      'Рекомендации по поддержанию результата',
+      'Условия ухода обсуждаем до работ',
     ],
     icon: 'shield',
     popular: false,
@@ -87,7 +87,7 @@ const ICONS = {
   ),
 };
 
-export const ServiceTiers = () => {
+export const ServiceTiers = ({ onServiceSelect }: { onServiceSelect?: (id: string) => void }) => {
   const [selectedTier, setSelectedTier] = useState<string | null>(null);
 
   return (
@@ -96,15 +96,14 @@ export const ServiceTiers = () => {
         {/* Header */}
         <div className="text-center mb-16 md:mb-24">
           <span className="inline-block px-4 py-1.5 bg-emerald-400/10 border border-emerald-400/20 text-emerald-400 text-xs tracking-widest uppercase rounded-full mb-6">
-            Our Services
+            Услуги студии
           </span>
           <h2 className="text-4xl md:text-6xl font-light text-white tracking-tight leading-tight mb-6">
-            Tailored Detailing<br />
-            <span className="text-emerald-400">For Every Need</span>
+            Уход, подобранный<br />
+            <span className="text-emerald-400">под ваш автомобиль</span>
           </h2>
           <p className="text-white/50 text-lg md:text-xl max-w-2xl mx-auto leading-relaxed">
-            From maintenance washes to show-car perfection. Every service uses premium products
-            and expert technique developed over 15+ years.
+            От регулярного ухода до глубокой полировки. Выбираем процедуры по состоянию автомобиля и тому результату, который важен вам.
           </p>
         </div>
 
@@ -115,14 +114,14 @@ export const ServiceTiers = () => {
               key={tier.id}
               tier={tier}
               isSelected={selectedTier === tier.id}
-              onSelect={() => { setSelectedTier(tier.id); window.dispatchEvent(new CustomEvent('select-service', {detail: tier.id})); }}
+              onSelect={() => { setSelectedTier(tier.id); onServiceSelect?.(tier.id); }}
             />
           ))}
         </div>
 
         {/* Comparison Link */}
         <div className="text-center mt-16">
-          <a href="#faq" className="text-sm text-white/70 hover:text-emerald-300">Need help choosing? Explore the questions below</a>
+          <a href="#faq" className="text-sm text-white/70 hover:text-emerald-300">Не знаете, что выбрать? Начните с ответов на вопросы</a>
         </div>
       </div>
     </section>
@@ -145,14 +144,14 @@ const ServiceTierCard = ({ tier, isSelected, onSelect }: ServiceTierCardProps) =
       }`}
     >
       <div className="relative -mx-8 -mt-8 mb-8 h-48 overflow-hidden rounded-t-2xl md:-mx-10 md:-mt-10">
-        <Image src={`/images/editorial/${tier.id === 'essential' ? 'wash' : tier.id === 'correction' ? 'polishing' : 'beading'}.jpg`} alt={tier.id === 'essential' ? 'Foam wash on a sports car' : tier.id === 'correction' ? 'Machine polishing car paintwork' : 'Water droplets on protected paintwork'} fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
+        <Image src={`/images/editorial/${tier.id === 'essential' ? 'wash' : tier.id === 'correction' ? 'polishing' : 'beading'}.jpg`} alt={tier.id === 'essential' ? 'Пенная мойка спортивного автомобиля' : tier.id === 'correction' ? 'Машинная полировка кузова' : 'Капли воды на защитном покрытии'} fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
       </div>
       {/* Popular Badge */}
       {tier.popular && (
         <div className="absolute -top-3 left-1/2 -translate-x-1/2">
           <span className="px-4 py-1 bg-emerald-400 text-black text-xs font-medium tracking-widest uppercase rounded-full shadow-lg shadow-emerald-400/50">
-            Most Popular
+            Выбор для блеска
           </span>
         </div>
       )}
@@ -172,7 +171,7 @@ const ServiceTierCard = ({ tier, isSelected, onSelect }: ServiceTierCardProps) =
       <div className="mb-8 pb-8 border-b border-white/10">
         <div className="flex items-baseline gap-2 mb-2">
           <span className="text-4xl md:text-5xl font-light text-white">{tier.price}</span>
-          <span className="text-white/40 font-light">starting</span>
+          <span className="text-white/40 font-light">начальная цена</span>
         </div>
         <div className="flex items-center gap-2 text-white/40 text-sm">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -216,7 +215,7 @@ const ServiceTierCard = ({ tier, isSelected, onSelect }: ServiceTierCardProps) =
             : 'bg-white/5 text-white/70 border border-white/10 hover:bg-white/10 hover:text-white hover:border-emerald-400/50'
         }`}
       >
-        {isSelected ? 'Selected - Book Now' : 'Select Package'}
+        {isSelected ? 'Выбрано — к записи' : 'Выбрать комплекс'}
       </button>
     </article>
   );

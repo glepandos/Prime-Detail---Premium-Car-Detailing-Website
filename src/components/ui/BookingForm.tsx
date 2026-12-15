@@ -4,12 +4,12 @@ import { useState, useEffect, FormEvent } from 'react';
 import { BookingData, ServiceTier } from '@/types';
 
 const SERVICE_TIERS: ServiceTier[] = [
-  { id: 'essential', name: 'Essential Detail - $299', description: '3-4 hours', price: '$299', duration: '3-4 hours', features: [], icon: '' },
-  { id: 'correction', name: 'Paint Correction - $699', description: '6-8 hours', price: '$699', duration: '6-8 hours', features: [], icon: '' },
-  { id: 'ceramic', name: 'Ceramic Pro Plus - $1,499', description: '1-2 days', price: '$1,499', duration: '1-2 days', features: [], icon: '' },
+  { id: 'essential', name: 'Базовый уход - $299', description: '3–4 часа', price: '$299', duration: '3–4 часа', features: [], icon: '' },
+  { id: 'correction', name: 'Полировка кузова - $699', description: '6–8 часов', price: '$699', duration: '6–8 часов', features: [], icon: '' },
+  { id: 'ceramic', name: 'Комплексная защита - $1,499', description: '1–2 дня', price: '$1,499', duration: '1–2 дня', features: [], icon: '' },
 ];
 
-export const BookingForm = () => {
+export const BookingForm = ({ selectedService = '' }: { selectedService?: string }) => {
   const [formData, setFormData] = useState<BookingData>({
     name: '',
     email: '',
@@ -28,47 +28,45 @@ export const BookingForm = () => {
 
   const [deliveryError, setDeliveryError] = useState('');
   useEffect(() => {
-    const select = (event: Event) => {
-      const id = (event as CustomEvent<string>).detail;
-      if (SERVICE_TIERS.some(tier => tier.id === id)) setFormData(previous => ({...previous, serviceTier: id}));
-    };
-    window.addEventListener('select-service', select);
-    return () => window.removeEventListener('select-service', select);
-  }, []);
+    if (SERVICE_TIERS.some(tier => tier.id === selectedService)) {
+      setFormData(previous => ({...previous, serviceTier: selectedService}));
+      setErrors(previous => ({...previous, serviceTier: undefined}));
+    }
+  }, [selectedService]);
 
   const validateField = (name: string, value: string): string | null => {
     switch (name) {
       case 'name':
-        if (!value.trim()) return 'Name is required';
-        if (value.trim().length < 2) return 'Name must be at least 2 characters';
+        if (!value.trim()) return 'Укажите имя';
+        if (value.trim().length < 2) return 'Введите не менее двух символов';
         break;
       case 'email':
-        if (!value.trim()) return 'Email is required';
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return 'Invalid email address';
+        if (!value.trim()) return 'Укажите электронную почту';
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return 'Проверьте адрес электронной почты';
         break;
       case 'phone':
-        if (!value.trim()) return 'Phone is required';
-        if (!/^[\d\s\-\(\)\+]{10,}$/.test(value)) return 'Invalid phone number';
+        if (!value.trim()) return 'Укажите телефон';
+        if (!/^[\d\s\-\(\)\+]{10,}$/.test(value)) return 'Проверьте номер телефона';
         break;
       case 'carModel':
-        if (!value.trim()) return 'Car model is required';
+        if (!value.trim()) return 'Укажите модель автомобиля';
         break;
       case 'carYear':
-        if (!value.trim()) return 'Year is required';
-        if (!/^\d{4}$/.test(value)) return 'Enter a valid 4-digit year';
+        if (!value.trim()) return 'Укажите год выпуска';
+        if (!/^\d{4}$/.test(value)) return 'Введите год из четырёх цифр';
         break;
       case 'serviceTier':
-        if (!value) return 'Please select a service';
+        if (!value) return 'Выберите услугу';
         break;
       case 'preferredDate':
-        if (!value) return 'Preferred date is required';
+        if (!value) return 'Выберите удобную дату';
         const selectedDate = new Date(value + 'T00:00:00');
         const today = new Date();
         today.setHours(0, 0, 0, 0);
-        if (selectedDate < today) return 'Date must be in the future';
+        if (selectedDate < today) return 'Выберите сегодняшнюю или будущую дату';
         break;
       case 'preferredTime':
-        if (!value) return 'Preferred time is required';
+        if (!value) return 'Выберите время';
         break;
     }
     return null;
@@ -118,7 +116,7 @@ export const BookingForm = () => {
     try {
       const response = await fetch('/api/booking', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(formData)});
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || 'Your request could not be delivered.');
+      if (!response.ok) throw new Error(result.error || 'Не удалось отправить заявку.');
       setSubmitStatus('success');
       setFormData({
         name: '',
@@ -132,7 +130,7 @@ export const BookingForm = () => {
         notes: '',
       });
     } catch (error) {
-      setDeliveryError(error instanceof Error ? error.message : 'Your request could not be delivered. Please try again.');
+      setDeliveryError(error instanceof Error ? error.message : 'Не удалось отправить заявку. Попробуйте ещё раз.');
       setSubmitStatus('error');
     } finally {
       setIsSubmitting(false);
@@ -150,24 +148,24 @@ export const BookingForm = () => {
           {/* Info Panel */}
           <div className="lg:sticky lg:top-24">
             <span className="inline-block px-4 py-1.5 bg-emerald-400/10 border border-emerald-400/20 text-emerald-400 text-xs tracking-widest uppercase rounded-full mb-6">
-              Book Appointment
+              Обсудить уход
             </span>
             <h2 className="text-4xl md:text-5xl font-light text-white tracking-tight leading-tight mb-6">
-              Reserve Your<br />
-              <span className="text-emerald-400">Detailing Session</span>
+              Начнём<br />
+              <span className="text-emerald-400">с вашего автомобиля</span>
             </h2>
             <p className="text-white/50 text-lg leading-relaxed mb-10">
-              Select your service, choose a time, and we&apos;ll handle the rest.
-              Final availability and scope are confirmed with you before your appointment.
+              Выберите услугу и удобное время.
+              Дату и объём работ согласуем с вами до визита.
             </p>
 
             {/* Benefits */}
             <div className="space-y-4">
               {[
-                { icon: 'clock', text: 'Choose your preferred date' },
-                { icon: 'check', text: 'Tell us your vehicle condition' },
-                { icon: 'shield', text: 'Scope agreed before your appointment' },
-                { icon: 'credit-card', text: 'A request is not a confirmed booking' },
+                { icon: 'clock', text: 'Выберите удобную дату' },
+                { icon: 'check', text: 'Расскажите о состоянии автомобиля' },
+                { icon: 'shield', text: 'Согласуем объём работ заранее' },
+                { icon: 'credit-card', text: 'Заявка не подтверждает запись автоматически' },
               ].map((benefit, index) => (
                 <div key={index} className="flex items-center gap-4 text-white/70">
                   <div className="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center text-emerald-400">
@@ -189,7 +187,7 @@ export const BookingForm = () => {
                 {/* Service Selection */}
                 <div>
                   <label htmlFor="serviceTier" className="block text-white/70 text-sm font-medium mb-3">
-                    Service Package <span className="text-emerald-400">*</span>
+                    Комплекс услуг <span className="text-emerald-400">*</span>
                   </label>
                   <select
                     id="serviceTier"
@@ -201,7 +199,7 @@ export const BookingForm = () => {
                       errors.serviceTier ? 'border-emerald-400' : 'border-white/10 hover:border-white/20'
                     }`}
                   >
-                    <option value="">Select a service package</option>
+                    <option value="">Выберите комплекс</option>
                     {SERVICE_TIERS.map((tier) => (
                       <option key={tier.id} value={tier.id}>
                         {tier.name}
@@ -217,7 +215,7 @@ export const BookingForm = () => {
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
                     <label htmlFor="name" className="block text-white/70 text-sm font-medium mb-3">
-                      Full Name <span className="text-emerald-400">*</span>
+                      Ваше имя <span className="text-emerald-400">*</span>
                     </label>
                     <input
                       type="text"
@@ -229,14 +227,14 @@ export const BookingForm = () => {
                       className={`w-full px-4 py-3.5 bg-white/5 border rounded-lg text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 transition-all ${
                         errors.name ? 'border-emerald-400' : 'border-white/10 hover:border-white/20'
                       }`}
-                      placeholder="John Smith"
+                      placeholder="Как к вам обращаться"
                     />
                     {errors.name && <p className="mt-1.5 text-sm text-emerald-400">{errors.name}</p>}
                   </div>
 
                   <div>
                     <label htmlFor="email" className="block text-white/70 text-sm font-medium mb-3">
-                      Email <span className="text-emerald-400">*</span>
+                      Электронная почта <span className="text-emerald-400">*</span>
                     </label>
                     <input
                       type="email"
@@ -257,7 +255,7 @@ export const BookingForm = () => {
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
                     <label htmlFor="phone" className="block text-white/70 text-sm font-medium mb-3">
-                      Phone <span className="text-emerald-400">*</span>
+                      Телефон <span className="text-emerald-400">*</span>
                     </label>
                     <input
                       type="tel"
@@ -276,7 +274,7 @@ export const BookingForm = () => {
 
                   <div>
                     <label htmlFor="preferredTime" className="block text-white/70 text-sm font-medium mb-3">
-                      Preferred Time <span className="text-emerald-400">*</span>
+                      Удобное время <span className="text-emerald-400">*</span>
                     </label>
                     <select
                       id="preferredTime"
@@ -288,15 +286,15 @@ export const BookingForm = () => {
                         errors.preferredTime ? 'border-emerald-400' : 'border-white/10 hover:border-white/20'
                       }`}
                     >
-                      <option value="">Select time</option>
-                      <option value="08:00">8:00 AM</option>
-                      <option value="09:00">9:00 AM</option>
-                      <option value="10:00">10:00 AM</option>
-                      <option value="11:00">11:00 AM</option>
-                      <option value="13:00">1:00 PM</option>
-                      <option value="14:00">2:00 PM</option>
-                      <option value="15:00">3:00 PM</option>
-                      <option value="16:00">4:00 PM</option>
+                      <option value="">Выберите время</option>
+                      <option value="08:00">08:00</option>
+                      <option value="09:00">09:00</option>
+                      <option value="10:00">10:00</option>
+                      <option value="11:00">11:00</option>
+                      <option value="13:00">13:00</option>
+                      <option value="14:00">14:00</option>
+                      <option value="15:00">15:00</option>
+                      <option value="16:00">16:00</option>
                     </select>
                     {errors.preferredTime && <p className="mt-1.5 text-sm text-emerald-400">{errors.preferredTime}</p>}
                   </div>
@@ -306,7 +304,7 @@ export const BookingForm = () => {
                 <div className="grid sm:grid-cols-2 gap-4 pt-4 border-t border-white/10">
                   <div>
                     <label htmlFor="carModel" className="block text-white/70 text-sm font-medium mb-3">
-                      Vehicle Model <span className="text-emerald-400">*</span>
+                      Марка и модель <span className="text-emerald-400">*</span>
                     </label>
                     <input
                       type="text"
@@ -318,14 +316,14 @@ export const BookingForm = () => {
                       className={`w-full px-4 py-3.5 bg-white/5 border rounded-lg text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 transition-all ${
                         errors.carModel ? 'border-emerald-400' : 'border-white/10 hover:border-white/20'
                       }`}
-                      placeholder="e.g., Porsche 911, Tesla Model S"
+                      placeholder="Например, Porsche 911"
                     />
                     {errors.carModel && <p className="mt-1.5 text-sm text-emerald-400">{errors.carModel}</p>}
                   </div>
 
                   <div>
                     <label htmlFor="carYear" className="block text-white/70 text-sm font-medium mb-3">
-                      Year <span className="text-emerald-400">*</span>
+                      Год выпуска <span className="text-emerald-400">*</span>
                     </label>
                     <input
                       type="text"
@@ -347,7 +345,7 @@ export const BookingForm = () => {
                 {/* Date */}
                 <div>
                   <label htmlFor="preferredDate" className="block text-white/70 text-sm font-medium mb-3">
-                    Preferred Date <span className="text-emerald-400">*</span>
+                    Удобная дата <span className="text-emerald-400">*</span>
                   </label>
                   <input
                     type="date"
@@ -367,7 +365,7 @@ export const BookingForm = () => {
                 {/* Notes */}
                 <div>
                   <label htmlFor="notes" className="block text-white/70 text-sm font-medium mb-3">
-                    Additional Notes
+                    Комментарий
                   </label>
                   <textarea
                     id="notes"
@@ -376,7 +374,7 @@ export const BookingForm = () => {
                     onChange={handleChange}
                     rows={3}
                     className="w-full px-4 py-3.5 bg-white/5 border border-white/10 rounded-lg text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 transition-all hover:border-white/20 resize-none"
-                    placeholder="Special requests, specific concerns, access instructions..."
+                    placeholder="Состояние кузова, предыдущие покрытия и ваши пожелания…"
                   />
                 </div>
 
@@ -404,17 +402,17 @@ export const BookingForm = () => {
                           d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                         />
                       </svg>
-                      Submitting...
+                      Отправляем…
                     </>
                   ) : (
-                    'Request Appointment'
+                    'Отправить заявку'
                   )}
                 </button>
 
 
 
                 <p className="text-center text-white/30 text-xs">
-                  Your details are used to respond to this request. An appointment is confirmed only after the studio contacts you.
+                  Используем данные для ответа на заявку. Запись подтверждается после согласования со студией.
                 </p>
               </form>
             )}
@@ -433,16 +431,16 @@ const SuccessMessage = ({ onReset }: { onReset: () => void }) => (
         <polyline points="22 4 12 14.01 9 11.01" />
       </svg>
     </div>
-    <h3 className="text-2xl md:text-3xl font-light text-white mb-3">Appointment Requested!</h3>
+    <h3 className="text-2xl md:text-3xl font-light text-white mb-3">Заявка отправлена</h3>
     <p className="text-white/60 text-lg mb-8 max-w-md mx-auto">
-      Your request has been delivered. The studio will contact you to discuss availability and scope.
-      Your appointment is not confirmed yet.
+      Заявка доставлена. Студия свяжется с вами для согласования даты и объёма работ.
+      До этого момента запись не считается подтверждённой.
     </p>
     <button
       onClick={onReset}
       className="px-8 py-3 bg-emerald-400 text-black font-medium rounded-full hover:bg-emerald-300 transition-all"
     >
-      Book Another
+      Оставить ещё заявку
     </button>
   </div>
 );
